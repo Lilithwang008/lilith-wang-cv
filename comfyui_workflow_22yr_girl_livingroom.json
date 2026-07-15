@@ -1,0 +1,203 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "RealisticVisionV60B1_v60B1VAE.safetensors"
+    },
+    "_meta": {
+      "title": "加载大模型"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, photorealistic, 8k, ultra detailed,\n1girl, 22 years old, young adult, asian female, beautiful face, natural makeup, clear skin,\nwhite button-up shirt, blue jeans, casual wear,\nsitting on a modern light gray sofa, relaxed posture, hands resting on lap, looking at camera with a gentle smile,\nindoor, modern living room, bright white walls, large window, soft natural daylight streaming in, wooden floor, minimalist decor, potted plant in background,\ncinematic lighting, soft diffused light, volumetric lighting, depth of field, bokeh background,\nNikon Z6 II, 85mm lens, f/1.8, shallow depth of field, realistic skin texture,\nsharp focus, high quality, professional photography",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "正向提示词 - 第1张(半身沙发)"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(worst quality, low quality:1.4), (blurry, out of focus:1.3), deformed, bad anatomy, disfigured, bad hands, missing fingers, extra fingers, extra limbs, (watermark, signature, text:1.3), ugly, bad proportions, duplicate, morbid, mutilated, (oversaturated:1.2), (bad face:1.3), bad eyes, (bad skin:1.2), (skin spots, acne:1.2), monochrome, grainy, cropped, frame, border, nsfw, nude, makeup smudged, eyelash extensions, fake eyelashes, heavy makeup",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "负向提示词 - 共用"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "masterpiece, best quality, photorealistic, 8k, ultra detailed,\n1girl, 22 years old, young adult, asian female, beautiful face, natural makeup, clear skin,\nwhite button-up shirt, blue skinny jeans, barefoot, casual elegant look,\nstanding in modern living room, leaning slightly against a white wall, one hand in pocket, natural pose, looking slightly away from camera, candid expression,\nbright modern interior, white sofa in background, glass coffee table, abstract wall art, floor lamp, natural light from window, greenery, clean and tidy space,\nsoft window light, warm sunlight, cinematic lighting, natural shadows, ambient light,\nNikon Z6 II, 35mm lens, f/2.8, full body shot, environmental portrait,\nrealistic skin texture, high detail, professional photography, magazine quality",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "正向提示词 - 第2张(全身站立)"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(worst quality, low quality:1.4), (blurry, out of focus:1.3), deformed, bad anatomy, disfigured, bad hands, missing fingers, extra fingers, extra limbs, (watermark, signature, text:1.3), ugly, bad proportions, duplicate, morbid, mutilated, (oversaturated:1.2), (bad face:1.3), bad eyes, (bad skin:1.2), (skin spots, acne:1.2), monochrome, grainy, cropped, frame, border, nsfw, nude, heavy makeup, unnatural pose, stiff",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "负向提示词 - 第2张"
+    }
+  },
+  "6": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 768,
+      "height": 1360,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "空白潜空间 - 第1张(9:16)"
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 768,
+      "height": 1360,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "空白潜空间 - 第2张(9:16)"
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 123456789,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "2",
+        0
+      ],
+      "negative": [
+        "3",
+        0
+      ],
+      "latent_image": [
+        "6",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "K采样器 - 第1张"
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 987654321,
+      "steps": 30,
+      "cfg": 7,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1,
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "4",
+        0
+      ],
+      "negative": [
+        "5",
+        0
+      ],
+      "latent_image": [
+        "7",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "K采样器 - 第2张"
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "8",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "VAE解码 - 第1张"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "9",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "VAE解码 - 第2张"
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "girl_livingroom_01",
+      "images": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存图片 - 第1张"
+    }
+  },
+  "13": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "girl_livingroom_02",
+      "images": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "保存图片 - 第2张"
+    }
+  }
+}

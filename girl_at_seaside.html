@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海边女孩 - AI绘画作品</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            padding: 30px 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: #546e7a;
+            font-size: 16px;
+        }
+        .image-container {
+            position: relative;
+            width: 100%;
+            background: #f0f0f0;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .loading {
+            position: absolute;
+            text-align: center;
+            color: #666;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #ddd;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .description {
+            padding: 30px 40px;
+        }
+        .description h2 {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .prompt-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+        .prompt-box h3 {
+            font-size: 16px;
+            color: #455a64;
+            margin-bottom: 10px;
+        }
+        .prompt-box p {
+            color: #607d8b;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+        .refresh-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌊 海边女孩</h1>
+            <p>AI 绘画作品</p>
+        </div>
+        <div class="image-container" id="imageContainer">
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>图片正在生成中，请稍候...</p>
+            </div>
+            <img id="artwork" alt="海边女孩" style="display:none;" onload="imageLoaded()" onerror="imageError()">
+        </div>
+        <div class="description">
+            <h2>作品描述</h2>
+            <p>一位年轻女孩站在海边沙滩上，长发随风飘动，身着浅色连衣裙，赤足踩在细腻的沙滩上。面朝广阔大海，双眼微闭，嘴角带着恬静的微笑。</p>
+            <div class="prompt-box">
+                <h3>💡 画面意境</h3>
+                <p>
+                    广阔无垠的蓝色海洋延伸至天际，海浪轻柔地拍打着沙滩。温暖的金色夕阳从侧后方斜射而来，在海面形成粼粼波光。女孩发丝边缘晕染出金色的轮廓光，整体画面宁静祥和，传递出内心的平和与美好。
+                </p>
+            </div>
+            <div style="text-align: center;">
+                <button class="refresh-btn" onclick="refreshImage()">🔄 重新生成</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const prompt = encodeURIComponent("一个年轻女孩站在海边沙滩上，长发随风飘动，穿着浅色连衣裙，赤脚踩在沙滩上，面朝大海，微微闭眼，嘴角带着淡淡微笑，广阔的蓝色海洋，海浪轻轻拍打着沙滩，远处有几艘白色帆船，天空中有蓬松的白云，温暖的金色阳光从侧后方照射，海面粼粼波光，高清画质，写实风格，电影感，柔和光影，治愈系");
+        
+        const imageUrl = `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${prompt}&image_size=landscape_16_9`;
+        
+        function loadImage() {
+            const img = document.getElementById('artwork');
+            const loading = document.getElementById('loading');
+            img.style.display = 'none';
+            loading.style.display = 'block';
+            img.src = imageUrl + '&t=' + Date.now();
+        }
+        
+        function imageLoaded() {
+            const img = document.getElementById('artwork');
+            const loading = document.getElementById('loading');
+            loading.style.display = 'none';
+            img.style.display = 'block';
+        }
+        
+        function imageError() {
+            const loading = document.getElementById('loading');
+            loading.innerHTML = '<p>😔 图片加载失败，请点击下方按钮重试</p>';
+        }
+        
+        function refreshImage() {
+            loadImage();
+        }
+        
+        loadImage();
+    </script>
+</body>
+</html>

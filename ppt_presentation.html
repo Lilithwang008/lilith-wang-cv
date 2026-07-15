@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生只有一件事 — 读书分享</title>
+<style>
+  /* ===== Reset & Base ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1a1a2e; font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif; }
+
+  /* ===== Presentation Container ===== */
+  .presentation { width: 100%; height: 100%; position: relative; background: #1a1a2e; }
+
+  /* ===== Slides Wrapper ===== */
+  .slides-wrapper { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 80px; opacity: 0; visibility: hidden; transition: none; }
+  .slide.active { opacity: 1; visibility: visible; z-index: 10; }
+
+  /* ===== Slide Transitions ===== */
+  .slide.fade-in { animation: fadeIn 0.6s ease forwards; }
+  .slide.fade-out { animation: fadeOut 0.5s ease forwards; }
+  .slide.slide-in-right { animation: slideInRight 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+  .slide.slide-out-left { animation: slideOutLeft 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards; }
+  .slide.slide-in-left { animation: slideInLeft 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+  .slide.slide-out-right { animation: slideOutRight 0.5s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards; }
+  .slide.zoom-in { animation: zoomIn 0.6s ease forwards; }
+  .slide.zoom-out { animation: zoomOut 0.5s ease forwards; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOutLeft { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-100%); opacity: 0; } }
+  @keyframes slideInLeft { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  @keyframes zoomIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes zoomOut { from { transform: scale(1); opacity: 1; } to { transform: scale(0.6); opacity: 0; } }
+
+  /* ===== Theme / Background Colors ===== */
+  .slide-bg-dark { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+  .slide-bg-primary { background: linear-gradient(135deg, #2c3e6b 0%, #3c3c78 100%); }
+  .slide-bg-accent { background: linear-gradient(135deg, #3c3c78 0%, #5c5090 100%); }
+  .slide-bg-rose { background: linear-gradient(135deg, #6b2c3e 0%, #963250 100%); }
+  .slide-bg-green { background: linear-gradient(135deg, #2c5c4e 0%, #507864 100%); }
+  .slide-bg-warm { background: linear-gradient(135deg, #5c4e2c 0%, #8c7c50 100%); }
+  .slide-bg-light { background: linear-gradient(135deg, #f0f0f5 0%, #e8e8f0 100%); }
+  .slide-bg-cover { background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%); }
+
+  /* ===== Title Styles ===== */
+  .slide-title { font-size: 48px; font-weight: 700; color: #fff; margin-bottom: 20px; letter-spacing: 2px; text-align: center; }
+  .slide-title-sm { font-size: 36px; font-weight: 700; color: #fff; margin-bottom: 16px; letter-spacing: 1px; text-align: center; }
+  .slide-title-dark { color: #2c3e6b; }
+  .slide-subtitle { font-size: 22px; color: rgba(255,255,255,0.85); text-align: center; line-height: 1.8; }
+  .slide-subtitle-dark { color: #555; }
+
+  /* ===== Content Styles ===== */
+  .slide-content { font-size: 20px; color: rgba(255,255,255,0.9); text-align: center; line-height: 2; max-width: 900px; }
+  .slide-content-left { font-size: 20px; color: rgba(255,255,255,0.9); line-height: 2; max-width: 900px; text-align: left; }
+  .slide-content-dark { color: #444; }
+
+  /* ===== Accent Bar ===== */
+  .accent-bar { position: absolute; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #667eea, #764ba2); }
+  .accent-bar.top { top: 0; }
+  .accent-bar.bottom { bottom: 60px; }
+  .accent-bar.rose { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+  .accent-bar.green { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+
+  /* ===== Quote Box ===== */
+  .quote-box { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 30px 40px; max-width: 800px; margin: 20px auto; backdrop-filter: blur(10px); }
+  .quote-box.dark { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.1); }
+  .quote-text { font-size: 24px; font-style: italic; color: #f0d0d0; line-height: 1.6; text-align: center; }
+  .quote-text.dark { color: #963250; }
+  .quote-author { font-size: 16px; color: rgba(255,255,255,0.6); text-align: right; margin-top: 12px; }
+
+  /* ===== Content Cards ===== */
+  .card-row { display: flex; gap: 30px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+  .card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 24px 28px; min-width: 200px; flex: 1; max-width: 320px; backdrop-filter: blur(5px); }
+  .card-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 12px; text-align: center; }
+  .card-item { font-size: 16px; color: rgba(255,255,255,0.85); line-height: 2; }
+  .card-item::before { content: '✓ '; color: #2ecc71; }
+
+  /* ===== Grid / Two Columns ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 900px; width: 100%; margin-top: 20px; }
+  .grid-col { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 24px 28px; backdrop-filter: blur(5px); }
+  .grid-col-title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 14px; text-align: center; }
+  .grid-col-item { font-size: 16px; color: rgba(255,255,255,0.85); line-height: 2.2; }
+
+  /* ===== Slide Number ===== */
+  .slide-number { position: absolute; bottom: 20px; right: 30px; font-size: 14px; color: rgba(255,255,255,0.4); letter-spacing: 1px; }
+
+  /* ===== Navigation Controls ===== */
+  .nav-controls { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; z-index: 1000; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); padding: 10px 24px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); }
+  .nav-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; }
+  .nav-btn:hover { background: rgba(255,255,255,0.25); transform: scale(1.05); }
+  .nav-btn:active { transform: scale(0.95); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+  .nav-indicator { font-size: 14px; color: rgba(255,255,255,0.6); min-width: 60px; text-align: center; letter-spacing: 1px; }
+  .nav-btn-icon { width: 18px; height: 18px; }
+
+  /* ===== Menu Button ===== */
+  .menu-btn { position: fixed; top: 20px; right: 20px; z-index: 1001; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.1); }
+  .menu-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+
+  /* ===== Fullscreen Button ===== */
+  .fullscreen-btn { position: fixed; top: 20px; right: 76px; z-index: 1001; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.1); }
+  .fullscreen-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+
+  /* ===== Slide Navigation Menu ===== */
+  .slide-menu { position: fixed; top: 0; right: -340px; width: 320px; height: 100%; background: rgba(20, 20, 40, 0.95); backdrop-filter: blur(20px); z-index: 2000; transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); border-left: 1px solid rgba(255,255,255,0.08); padding: 20px 0; overflow-y: auto; }
+  .slide-menu.open { right: 0; }
+  .slide-menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; opacity: 0; visibility: hidden; transition: all 0.4s; }
+  .slide-menu-overlay.open { opacity: 1; visibility: visible; }
+  .slide-menu-title { font-size: 18px; color: rgba(255,255,255,0.5); padding: 10px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); letter-spacing: 2px; }
+  .slide-menu-item { display: block; width: 100%; padding: 14px 24px; border: none; background: none; color: rgba(255,255,255,0.7); font-size: 15px; text-align: left; cursor: pointer; transition: all 0.2s; position: relative; border-left: 3px solid transparent; }
+  .slide-menu-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .slide-menu-item.active { color: #667eea; border-left-color: #667eea; background: rgba(102, 126, 234, 0.1); }
+  .slide-menu-item .menu-num { color: rgba(255,255,255,0.3); font-size: 12px; margin-right: 10px; min-width: 24px; display: inline-block; }
+  .slide-menu-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 24px; cursor: pointer; }
+
+  /* ===== Content reveal animation ===== */
+  .slide.active .anim-fade-up { animation: fadeUp 0.8s ease forwards; }
+  .slide.active .anim-fade-up-d1 { animation: fadeUp 0.8s ease 0.15s forwards; opacity: 0; }
+  .slide.active .anim-fade-up-d2 { animation: fadeUp 0.8s ease 0.3s forwards; opacity: 0; }
+  .slide.active .anim-fade-up-d3 { animation: fadeUp 0.8s ease 0.45s forwards; opacity: 0; }
+  .slide.active .anim-fade-up-d4 { animation: fadeUp 0.8s ease 0.6s forwards; opacity: 0; }
+  .slide.active .anim-scale-in { animation: scaleIn 0.6s ease 0.1s forwards; opacity: 0; transform: scale(0.8); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+  /* ===== Scrollbar ===== */
+  .slide-menu::-webkit-scrollbar { width: 4px; }
+  .slide-menu::-webkit-scrollbar-track { background: transparent; }
+  .slide-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .slide { padding: 30px 24px; }
+    .slide-title { font-size: 32px; }
+    .slide-title-sm { font-size: 26px; }
+    .slide-content { font-size: 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .card-row { flex-direction: column; align-items: center; }
+    .card { max-width: 100%; }
+    .slide-menu { width: 280px; right: -300px; }
+    .nav-controls { padding: 8px 16px; gap: 12px; }
+    .nav-btn { width: 38px; height: 38px; }
+    .quote-box { padding: 20px; }
+    .quote-text { font-size: 18px; }
+  }
+
+  @media (max-width: 480px) {
+    .slide-title { font-size: 26px; }
+    .slide-title-sm { font-size: 22px; }
+    .slide-content { font-size: 14px; }
+    .slide-content-left { font-size: 14px; }
+    .nav-controls { gap: 8px; }
+    .nav-btn { width: 34px; height: 34px; font-size: 16px; }
+    .nav-indicator { font-size: 12px; min-width: 40px; }
+  }
+
+  /* ===== Share Button ===== */
+  .share-btn { position: fixed; top: 20px; left: 20px; z-index: 1001; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s; border: 1px solid rgba(255,255,255,0.1); }
+  .share-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+  .share-btn.copied { background: rgba(46, 204, 113, 0.6); border-color: #2ecc71; }
+
+  /* ===== Toast Notification ===== */
+  .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); z-index: 5000; background: rgba(0,0,0,0.8); backdrop-filter: blur(12px); color: #fff; padding: 14px 28px; border-radius: 12px; font-size: 15px; opacity: 0; visibility: hidden; transition: all 0.4s ease; border: 1px solid rgba(255,255,255,0.1); pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  .toast .toast-icon { color: #2ecc71; margin-right: 8px; }
+
+  /* ===== Progress Bar ===== */
+  .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #667eea, #764ba2); z-index: 3000; transition: width 0.4s ease; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="presentation">
+  <div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- ===== Slide 1: 封面 ===== -->
+    <div class="slide slide-bg-cover active" data-index="0">
+      <div class="accent-bar top"></div>
+      <div class="slide-title" style="margin-bottom: 30px;">人生只有一件事</div>
+      <div class="slide-subtitle" style="font-size: 24px; margin-bottom: 40px;">——《人生只有一件事》读书分享</div>
+      <div style="position: absolute; bottom: 130px; text-align: center;">
+        <div class="slide-subtitle" style="font-size: 18px; color: rgba(255,255,255,0.6);">分享人：演讲家</div>
+        <div class="slide-subtitle" style="font-size: 16px; color: rgba(255,255,255,0.4);">日期：2026年7月</div>
+      </div>
+      <div class="slide-number">1 / 13</div>
+    </div>
+
+    <!-- ===== Slide 2: 目录 ===== -->
+    <div class="slide slide-bg-dark" data-index="1">
+      <div class="accent-bar top"></div>
+      <div class="slide-title anim-fade-up" style="margin-bottom: 40px;">目录</div>
+      <div class="slide-content anim-fade-up-d1" style="text-align: left; line-height: 2.4;">
+        <div>一、作者简介</div>
+        <div>二、核心观点：人生只有一件事</div>
+        <div>三、人生三件事与两大悲剧</div>
+        <div>四、核心方法：学怎么活</div>
+        <div>五、关系的真谛</div>
+        <div>六、职场修炼之道</div>
+        <div>七、金句摘录</div>
+        <div>八、读后感悟</div>
+      </div>
+      <div class="slide-number">2 / 13</div>
+    </div>
+
+    <!-- ===== Slide 3: 作者简介 ===== -->
+    <div class="slide slide-bg-primary" data-index="2">
+      <div class="accent-bar top"></div>
+      <div class="slide-title anim-fade-up" style="margin-bottom: 30px;">作者简介</div>
+      <div class="card anim-scale-in" style="max-width: 85%; padding: 30px 40px;">
+        <div style="font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 16px; text-align: center;">金惟纯</div>
+        <div class="card-item" style="font-size: 17px; line-height: 2.2;">
+          <div>• 中国台湾《商业周刊》创始人</div>
+          <div>• 被誉为"台湾新闻界第一才子"</div>
+          <div>• 事业巅峰时选择放下，潜心修行十余年</div>
+          <div>• 樊登、赖声川、张德芬诚挚推荐</div>
+        </div>
+      </div>
+      <div class="quote-box" style="margin-top: 20px; max-width: 85%;">
+        <div class="quote-text" style="font-size: 18px;">"小时候我们很简单，随着成长，角色越来越多，事情越来越复杂，就不知不觉把自己活复杂了。这些年我最大的感受就是，人生原来可以很简单，简单到只剩下一件事——活好。"</div>
+      </div>
+      <div class="slide-number">3 / 13</div>
+    </div>
+
+    <!-- ===== Slide 4: 核心观点 ===== -->
+    <div class="slide slide-bg-rose" data-index="3">
+      <div class="accent-bar top rose"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #f0d0d0;">核心观点：人生只有一件事</div>
+      <div class="quote-box anim-scale-in" style="margin-top: 30px; border-color: rgba(255,255,255,0.3);">
+        <div class="quote-text" style="font-size: 28px; color: #ffdada;">"人生只有一件事，就是活好自己。"</div>
+        <div class="quote-author" style="color: rgba(255,255,255,0.5);">—— 金惟纯</div>
+      </div>
+      <div class="slide-content anim-fade-up-d2" style="margin-top: 30px; font-size: 18px;">
+        <div>不是追求功名利禄  ·  不是完成什么目标</div>
+        <div style="margin-top: 10px;">而是向内深耕、修己安人</div>
+        <div style="margin-top: 6px; color: #ffdada;">把心底每一份"不愿意" 悄悄化为"我愿意"</div>
+      </div>
+      <div class="slide-number">4 / 13</div>
+    </div>
+
+    <!-- ===== Slide 5: 人生三件事 ===== -->
+    <div class="slide slide-bg-green" data-index="4">
+      <div class="accent-bar top green"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #c0e0d0;">人生三件事</div>
+      <div class="card-row" style="margin-top: 20px;">
+        <div class="card anim-fade-up-d1">
+          <div class="card-title" style="color: #80c0ff;">老天的事</div>
+          <div class="card-item">无法控制的外部环境</div>
+          <div class="card-item">自然规律、天气变化</div>
+          <div class="card-item">坦然接受，不当真</div>
+        </div>
+        <div class="card anim-fade-up-d2">
+          <div class="card-title" style="color: #ffb080;">别人的事</div>
+          <div class="card-item">他人的行为和选择</div>
+          <div class="card-item">别人对你的评价</div>
+          <div class="card-item">尊重他人，不干涉</div>
+        </div>
+        <div class="card anim-fade-up-d3">
+          <div class="card-title" style="color: #80ffa0;">自己的事</div>
+          <div class="card-item">自己的起心动念</div>
+          <div class="card-item">自己的言行举止</div>
+          <div class="card-item">认真对待，不放过</div>
+        </div>
+      </div>
+      <div class="slide-number">5 / 13</div>
+    </div>
+
+    <!-- ===== Slide 6: 人生的两大悲剧 ===== -->
+    <div class="slide slide-bg-dark" data-index="5">
+      <div class="accent-bar top rose"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #d0a0a0;">人生的两大悲剧</div>
+      <div class="grid-2 anim-scale-in">
+        <div class="grid-col" style="border-color: rgba(200,80,80,0.3);">
+          <div class="grid-col-title" style="color: #e08080; font-size: 20px;">悲剧一：错把他人的事当自己的事</div>
+          <div class="grid-col-item">• 拼命想控制不可控的环境</div>
+          <div class="grid-col-item">• 执着于改变无法改变的人</div>
+          <div class="grid-col-item">• 耗尽心力却处处碰壁</div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 14px;">把注意力放在无法控制的事情上，只会徒增烦恼</div>
+        </div>
+        <div class="grid-col" style="border-color: rgba(80,80,200,0.3);">
+          <div class="grid-col-title" style="color: #8080e0; font-size: 20px;">悲剧二：把自己的事推给他人</div>
+          <div class="grid-col-item">• 怨天尤人，陷入"受害者心态"</div>
+          <div class="grid-col-item">• 形成习得性无助</div>
+          <div class="grid-col-item">• 最终一事无成</div>
+          <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 14px;">逃避自己的责任，只会停滞不前</div>
+        </div>
+      </div>
+      <div class="slide-number">6 / 13</div>
+    </div>
+
+    <!-- ===== Slide 7: 核心方法 ===== -->
+    <div class="slide slide-bg-primary" data-index="6">
+      <div class="accent-bar top"></div>
+      <div class="slide-title-sm anim-fade-up">核心方法：学怎么活</div>
+      <div class="quote-box anim-scale-in" style="margin-top: 24px; max-width: 85%;">
+        <div class="quote-text" style="font-size: 24px;">"一切问题，归根结底都是我的问题。"</div>
+        <div class="quote-author">—— 金惟纯</div>
+      </div>
+      <div class="slide-content anim-fade-up-d2" style="margin-top: 24px; font-size: 18px; line-height: 2.8;">
+        <div>学如何听话 → 学如何说话  ·  学如何赞美 → 学如何助人</div>
+        <div>学如何信任 → 学如何做小事  ·  学如何认错 → 学如何放下</div>
+      </div>
+      <div class="slide-number">7 / 13</div>
+    </div>
+
+    <!-- ===== Slide 8: 关系的真谛 ===== -->
+    <div class="slide slide-bg-rose" data-index="7">
+      <div class="accent-bar top rose"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #f0d0d0;">关系的真谛</div>
+      <div class="quote-box anim-scale-in" style="margin-top: 30px; border-color: rgba(255,255,255,0.3);">
+        <div class="quote-text" style="font-size: 22px;">"人生苦乐成败，大约脱不了'关系'二字。"</div>
+      </div>
+      <div class="quote-box anim-fade-up-d2" style="margin-top: 20px; border-color: rgba(255,255,255,0.3);">
+        <div class="quote-text" style="font-size: 22px;">"别人真心想和你在一起，想和你一样，关系才会好。"</div>
+      </div>
+      <div class="slide-number">8 / 13</div>
+    </div>
+
+    <!-- ===== Slide 9: 磁铁 ===== -->
+    <div class="slide slide-bg-green" data-index="8">
+      <div class="accent-bar top green"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #c0e0d0; font-size: 30px;">把自己活好，你就会变成一块磁铁</div>
+      <div class="card anim-scale-in" style="max-width: 80%; margin-top: 20px; padding: 28px 36px;">
+        <div class="card-item" style="font-size: 18px;">• 用正向状态温暖他人</div>
+        <div class="card-item" style="font-size: 18px;">• 用真诚与愿力感染他人</div>
+        <div class="card-item" style="font-size: 18px;">• 用愿意换愿意</div>
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+          <div class="card-item" style="font-size: 16px; color: rgba(255,255,255,0.7);">当你活好了自己，美好的关系自然会被你吸引而来。</div>
+          <div class="card-item" style="font-size: 16px; color: rgba(255,255,255,0.7);">不需要刻意去讨好谁，只需要做最好的自己。</div>
+        </div>
+      </div>
+      <div class="slide-number">9 / 13</div>
+    </div>
+
+    <!-- ===== Slide 10: 职场修炼 ===== -->
+    <div class="slide slide-bg-primary" data-index="9">
+      <div class="accent-bar top"></div>
+      <div class="slide-title-sm anim-fade-up" style="margin-bottom: 20px;">职场修炼之道</div>
+      <div class="grid-2 anim-scale-in">
+        <div class="grid-col" style="border-color: rgba(102,126,234,0.3);">
+          <div class="grid-col-title" style="color: #80a0ff;">甘愿受</div>
+          <div class="grid-col-item">• 心真事实，愿广行深</div>
+          <div class="grid-col-item">• 离苦得乐的药方</div>
+          <div class="grid-col-item">• 像孩子一样学习</div>
+          <div class="grid-col-item">• 培养洞察力</div>
+          <div class="grid-col-item">• 任性无解，觉性突破</div>
+        </div>
+        <div class="grid-col" style="border-color: rgba(80,200,120,0.3);">
+          <div class="grid-col-title" style="color: #80ffa0;">欢喜做</div>
+          <div class="grid-col-item">• 以假修真</div>
+          <div class="grid-col-item">• 把自己捐出去</div>
+          <div class="grid-col-item">• 对人就不累</div>
+          <div class="grid-col-item">• 对事就不忙</div>
+          <div class="grid-col-item">• 成为人生实业家</div>
+        </div>
+      </div>
+      <div class="slide-number">10 / 13</div>
+    </div>
+
+    <!-- ===== Slide 11: 金句摘录 ===== -->
+    <div class="slide slide-bg-rose" data-index="10">
+      <div class="accent-bar top rose"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #f0d0d0;">金句摘录</div>
+      <div class="anim-fade-up-d1" style="max-width: 85%; width: 100%; margin-top: 10px;">
+        <div class="quote-box" style="padding: 12px 24px; margin: 8px auto; border-color: rgba(255,255,255,0.15);">
+          <div class="quote-text" style="font-size: 17px;">1. 当你开始修心，整个世界都会因你而改变。</div>
+        </div>
+        <div class="quote-box" style="padding: 12px 24px; margin: 8px auto; border-color: rgba(255,255,255,0.15);">
+          <div class="quote-text" style="font-size: 17px;">2. 人生的意义，真的不是"想"出来的，只能"活"出来。</div>
+        </div>
+        <div class="quote-box" style="padding: 12px 24px; margin: 8px auto; border-color: rgba(255,255,255,0.15);">
+          <div class="quote-text" style="font-size: 17px;">3. 承认自己真的是这样，就叫作认真。</div>
+        </div>
+        <div class="quote-box" style="padding: 12px 24px; margin: 8px auto; border-color: rgba(255,255,255,0.15);">
+          <div class="quote-text" style="font-size: 17px;">4. 把"不愿意"变成"愿意"，是人生最有效的修行。</div>
+        </div>
+        <div class="quote-box" style="padding: 12px 24px; margin: 8px auto; border-color: rgba(255,255,255,0.15);">
+          <div class="quote-text" style="font-size: 17px;">5. 对老天的事和别人的事保持幽默，不当真；对自己的事，认真对待，莫放过。</div>
+        </div>
+      </div>
+      <div class="slide-number">11 / 13</div>
+    </div>
+
+    <!-- ===== Slide 12: 读后感悟 ===== -->
+    <div class="slide slide-bg-green" data-index="11">
+      <div class="accent-bar top green"></div>
+      <div class="slide-title-sm anim-fade-up" style="color: #c0e0d0;">读后感悟</div>
+      <div class="card anim-scale-in" style="max-width: 80%; margin-top: 20px; padding: 30px 40px;">
+        <div class="card-item" style="font-size: 18px; line-height: 2.2;">人生的意义从不在遥不可及的远方，</div>
+        <div class="card-item" style="font-size: 18px; line-height: 2.2;">而藏在当下的每一次选择、每一份坚守里。</div>
+        <div style="margin: 20px 0; border-top: 1px solid rgba(255,255,255,0.1);"></div>
+        <div class="card-item" style="font-size: 18px; line-height: 2.2;">我们不必追求惊天动地的伟业，</div>
+        <div class="card-item" style="font-size: 18px; line-height: 2.2;">只需沉下心来，做好自己的事，</div>
+        <div class="card-item" style="font-size: 18px; line-height: 2.2;">于平凡中修心，于琐碎中成长，</div>
+        <div style="margin: 20px 0; border-top: 1px solid rgba(255,255,255,0.1);"></div>
+        <div class="card-item" style="font-size: 20px; color: #80ffa0; text-align: center;">便是对"人生只有一件事"最好的诠释。</div>
+      </div>
+      <div class="slide-number">12 / 13</div>
+    </div>
+
+    <!-- ===== Slide 13: 结尾 ===== -->
+    <div class="slide slide-bg-cover" data-index="12">
+      <div class="accent-bar top"></div>
+      <div class="slide-title" style="margin-bottom: 30px;">感谢聆听</div>
+      <div class="slide-subtitle" style="font-size: 22px; margin-bottom: 30px;">愿我们都能活好自己</div>
+      <div style="margin-top: 20px; text-align: center;">
+        <div class="slide-subtitle" style="font-size: 20px; color: rgba(255,255,255,0.7);">让自己成为一束光</div>
+        <div class="slide-subtitle" style="font-size: 20px; color: rgba(255,255,255,0.7);">照亮自己，也温暖四方</div>
+      </div>
+      <div class="slide-number">13 / 13</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== Navigation Controls ===== -->
+<div class="nav-controls" id="navControls">
+  <button class="nav-btn" id="prevBtn" title="上一页 (←)">
+    <svg class="nav-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <span class="nav-indicator" id="slideIndicator">1 / 13</span>
+  <button class="nav-btn" id="nextBtn" title="下一页 (→)">
+    <svg class="nav-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <span style="color: rgba(255,255,255,0.2);">|</span>
+  <button class="nav-btn" id="firstBtn" title="首页">
+    <svg class="nav-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="11 18 5 12 11 6"/><line x1="18" y1="18" x2="18" y2="6"/></svg>
+  </button>
+  <button class="nav-btn" id="lastBtn" title="末页">
+    <svg class="nav-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 18 19 12 13 6"/><line x1="6" y1="18" x2="6" y2="6"/></svg>
+  </button>
+</div>
+
+<!-- ===== Top Buttons ===== -->
+<button class="share-btn" id="shareBtn" title="分享当前页 (S)">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+  </svg>
+</button>
+<button class="fullscreen-btn" id="fullscreenBtn" title="全屏模式 (F)">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+  </svg>
+</button>
+<button class="menu-btn" id="menuBtn" title="目录导航 (M)">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+  </svg>
+</button>
+
+<!-- ===== Slide Menu ===== -->
+<div class="slide-menu-overlay" id="menuOverlay"></div>
+<div class="slide-menu" id="slideMenu">
+  <button class="slide-menu-close" id="menuCloseBtn">&times;</button>
+  <div class="slide-menu-title">📋 内容导航</div>
+  <div id="menuItems"></div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">链接已复制到剪贴板</span>
+</div>
+
+<script>
+  (function() {
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let current = 0;
+    let isTransitioning = false;
+    let transitionType = 'fade';
+
+    // DOM refs
+    const indicator = document.getElementById('slideIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const firstBtn = document.getElementById('firstBtn');
+    const lastBtn = document.getElementById('lastBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const slideMenu = document.getElementById('slideMenu');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    const menuItems = document.getElementById('menuItems');
+    const progressBar = document.getElementById('progressBar');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Menu data
+    const menuLabels = [
+      '封面', '目录', '作者简介', '核心观点：人生只有一件事',
+      '人生三件事', '人生的两大悲剧', '核心方法：学怎么活',
+      '关系的真谛', '把自己活好，你就会变成一块磁铁',
+      '职场修炼之道', '金句摘录', '读后感悟', '感谢聆听'
+    ];
+
+    // Build menu
+    menuLabels.forEach((label, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'slide-menu-item' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = '<span class="menu-num">' + (idx + 1) + '</span>' + label;
+      btn.addEventListener('click', function() { goToSlide(idx); closeMenu(); });
+      menuItems.appendChild(btn);
+    });
+
+    function updateUI() {
+      // progress bar
+      progressBar.style.width = ((current + 1) / totalSlides * 100) + '%';
+      // indicator
+      indicator.textContent = (current + 1) + ' / ' + totalSlides;
+      // URL hash
+      window.location.hash = 'slide=' + (current + 1);
+      // buttons
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === totalSlides - 1;
+      firstBtn.disabled = current === 0;
+      lastBtn.disabled = current === totalSlides - 1;
+      // menu active
+      document.querySelectorAll('.slide-menu-item').forEach(function(el, idx) {
+        el.classList.toggle('active', idx === current);
+      });
+      // scroll menu item into view
+      const activeItem = document.querySelector('.slide-menu-item.active');
+      if (activeItem) {
+        activeItem.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    // Transition direction: 1 = forward, -1 = backward, 0 = direct
+    function goToSlide(index, direction) {
+      if (isTransitioning || index < 0 || index >= totalSlides || index === current) return;
+      isTransitioning = true;
+
+      const oldSlide = slides[current];
+      const newSlide = slides[index];
+
+      // Determine transition classes
+      const dir = direction || (index > current ? 1 : -1);
+      let outClass, inClass;
+
+      if (dir > 0) {
+        outClass = 'slide-out-left';
+        inClass = 'slide-in-right';
+      } else {
+        outClass = 'slide-out-right';
+        inClass = 'slide-in-left';
+      }
+
+      // Remove all animation classes
+      oldSlide.classList.remove('active', 'fade-in', 'fade-out', 'slide-in-right', 'slide-out-left', 'slide-in-left', 'slide-out-right', 'zoom-in', 'zoom-out');
+      newSlide.classList.remove('active', 'fade-in', 'fade-out', 'slide-in-right', 'slide-out-left', 'slide-in-left', 'slide-out-right', 'zoom-in', 'zoom-out');
+
+      // Force reflow
+      void oldSlide.offsetWidth;
+
+      // Apply exit animation to old slide
+      oldSlide.style.opacity = '1';
+      oldSlide.style.visibility = 'visible';
+      oldSlide.classList.add(outClass);
+
+      // After exit animation, swap
+      setTimeout(function() {
+        oldSlide.classList.remove(outClass);
+        oldSlide.style.opacity = '0';
+        oldSlide.style.visibility = 'hidden';
+
+        // Prepare new slide
+        newSlide.style.opacity = '';
+        newSlide.style.visibility = '';
+        newSlide.classList.add(inClass);
+
+        // After enter animation, finalize
+        setTimeout(function() {
+          newSlide.classList.remove(inClass);
+          newSlide.classList.add('active');
+          current = index;
+          updateUI();
+          isTransitioning = false;
+        }, 500);
+      }, 400);
+    }
+
+    // Direct jump (no animation for menu)
+    function goToSlideDirect(index) {
+      if (index < 0 || index >= totalSlides || index === current || isTransitioning) return;
+      const oldSlide = slides[current];
+      const newSlide = slides[index];
+      oldSlide.classList.remove('active');
+      oldSlide.style.opacity = '0';
+      oldSlide.style.visibility = 'hidden';
+      newSlide.classList.add('active');
+      newSlide.style.opacity = '';
+      newSlide.style.visibility = '';
+      current = index;
+      // Re-trigger animations
+      newSlide.classList.remove('anim-fade-up', 'anim-fade-up-d1', 'anim-fade-up-d2', 'anim-fade-up-d3', 'anim-fade-up-d4', 'anim-scale-in');
+      void newSlide.offsetWidth;
+      newSlide.classList.add('anim-fade-up', 'anim-fade-up-d1', 'anim-fade-up-d2', 'anim-fade-up-d3', 'anim-fade-up-d4', 'anim-scale-in');
+      updateUI();
+    }
+
+    function nextSlide() { goToSlide(current + 1, 1); }
+    function prevSlide() { goToSlide(current - 1, -1); }
+    function firstSlide() { goToSlide(0, -1); }
+    function lastSlide() { goToSlide(totalSlides - 1, 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else {
+        document.exitFullscreen().catch(function(){});
+      }
+    }
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    function shareSlide() {
+      var url = window.location.href.split('#')[0] + '#slide=' + (current + 1);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() {
+          shareBtn.classList.add('copied');
+          showToast('✓ 链接已复制！第 ' + (current + 1) + ' 页分享链接已保存');
+          setTimeout(function() { shareBtn.classList.remove('copied'); }, 2000);
+        }).catch(function() {
+          fallbackCopy(url);
+        });
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(url) {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        shareBtn.classList.add('copied');
+        showToast('✓ 链接已复制！第 ' + (current + 1) + ' 页分享链接已保存');
+        setTimeout(function() { shareBtn.classList.remove('copied'); }, 2000);
+      } catch(e) {
+        showToast('请手动复制地址栏链接');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getHashSlide() {
+      var match = window.location.hash.match(/slide=(\d+)/);
+      if (match) {
+        var idx = parseInt(match[1], 10) - 1;
+        if (idx >= 0 && idx < totalSlides) return idx;
+      }
+      return 0;
+    }
+
+    function openMenu() {
+      slideMenu.classList.add('open');
+      menuOverlay.classList.add('open');
+    }
+
+    function closeMenu() {
+      slideMenu.classList.remove('open');
+      menuOverlay.classList.remove('open');
+    }
+
+    // ===== Event Listeners =====
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+    firstBtn.addEventListener('click', firstSlide);
+    lastBtn.addEventListener('click', lastSlide);
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    shareBtn.addEventListener('click', shareSlide);
+    menuBtn.addEventListener('click', openMenu);
+    menuOverlay.addEventListener('click', closeMenu);
+    menuCloseBtn.addEventListener('click', closeMenu);
+
+    // Keyboard
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        shareSlide();
+      } else if (e.key === 'm' || e.key === 'M') {
+        if (slideMenu.classList.contains('open')) closeMenu();
+        else openMenu();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        firstSlide();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        lastSlide();
+      } else if (e.key === 'Escape') {
+        if (slideMenu.classList.contains('open')) closeMenu();
+        if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+      }
+    });
+
+    // Touch support
+    let touchStartX = 0;
+    let touchEndX = 0;
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', function(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Mouse wheel
+    let wheelTimeout = false;
+    document.addEventListener('wheel', function(e) {
+      if (wheelTimeout) return;
+      wheelTimeout = true;
+      setTimeout(function() { wheelTimeout = false; }, 800);
+      if (e.deltaY > 0) nextSlide();
+      else prevSlide();
+    }, { passive: true });
+
+    // Click on slide to advance
+    document.querySelector('.slides-wrapper').addEventListener('click', function(e) {
+      // Don't trigger if clicking nav controls
+      if (e.target.closest('.nav-controls') || e.target.closest('.menu-btn') || e.target.closest('.fullscreen-btn') || e.target.closest('.share-btn') || e.target.closest('.slide-menu') || e.target.closest('.slide-menu-overlay')) return;
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x > rect.width / 2) nextSlide();
+      else prevSlide();
+    });
+
+    // Init
+    var startSlide = getHashSlide();
+    if (startSlide > 0) {
+      current = startSlide;
+      slides.forEach(function(s, i) {
+        if (i === startSlide) {
+          s.classList.add('active');
+          s.style.opacity = '';
+          s.style.visibility = '';
+        } else {
+          s.classList.remove('active');
+          s.style.opacity = '0';
+          s.style.visibility = 'hidden';
+        }
+      });
+      updateUI();
+      slides[startSlide].classList.add('anim-fade-up', 'anim-fade-up-d1', 'anim-fade-up-d2', 'anim-fade-up-d3', 'anim-fade-up-d4', 'anim-scale-in');
+    } else {
+      updateUI();
+      slides[0].classList.add('anim-fade-up', 'anim-fade-up-d1', 'anim-fade-up-d2', 'anim-fade-up-d3', 'anim-fade-up-d4', 'anim-scale-in');
+    }
+
+    console.log('PPT 演示已启动！');
+    console.log('快捷键: ← → 翻页, Space 下一页, F 全屏, M 菜单, Home/End 首页/末页, Esc 退出');
+  })();
+</script>
+</body>
+</html>

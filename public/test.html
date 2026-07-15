@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频测试</title>
+    <style>
+        body { background: #1a1a2e; color: white; font-family: Arial, sans-serif; padding: 40px; }
+        .video-container { max-width: 800px; margin: 0 auto; }
+        video { width: 100%; border: 2px solid #4a4a6a; }
+        .test-info { margin-top: 20px; padding: 15px; background: #2a2a4a; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <h1>视频播放测试</h1>
+        <video controls autoplay loop>
+            <source src="/final_video.mp4" type="video/mp4">
+            您的浏览器不支持视频播放。
+        </video>
+        <div class="test-info">
+            <h3>视频信息:</h3>
+            <p>URL: /generated_video.mp4</p>
+            <p>格式: MP4 (H.264)</p>
+            <p>分辨率: 1920x1088</p>
+            <p>时长: 6秒</p>
+            <p>FPS: 24</p>
+        </div>
+    </div>
+</body>
+</html>
